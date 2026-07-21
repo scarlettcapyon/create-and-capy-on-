@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>张悬 & 安溥 歌曲世界杯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --ink: #24322a;
+    --ink-dim: #6d7d72;
+    --paper: #eef5ea;
+    --rust: #5c9a6b;
+    --rust-dim: #a9d4b0;
+    --sage: #7fae86;
+    --line: rgba(36,50,42,0.13);
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body{
+    margin:0; padding:0;
+    min-height: 100vh;
+    font-family: "Noto Sans SC", sans-serif;
+    color: var(--ink);
+  }
+
+  /* Original hand-drawn-inspired backdrop — not reproduced album art.
+     Layered soft gradients evoke overexposed film / warm analog tones,
+     echoing the paper-and-sun palette of her album era without copying it. */
+  body{
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(ellipse 700px 500px at 15% -5%, rgba(92,154,107,0.20), transparent 60%),
+      radial-gradient(ellipse 600px 600px at 100% 15%, rgba(140,190,150,0.22), transparent 55%),
+      radial-gradient(ellipse 800px 700px at 50% 110%, rgba(92,154,107,0.14), transparent 60%);
+    background-repeat: no-repeat;
+  }
+
+  #app{
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 20px 44px;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .title-block h1{
+    font-family:"Noto Serif SC", serif;
+    font-weight:700;
+    font-size: 19px;
+    margin: 0 0 5px;
+    letter-spacing: 1px;
+  }
+  .title-block p{
+    margin:0;
+    font-size:12px;
+    color: var(--ink-dim);
+    letter-spacing: 1px;
+  }
+
+  .dial{
+    position: relative;
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: conic-gradient(var(--rust) calc(var(--pct, 0) * 1%), var(--line) 0);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    transition: background 0.5s ease;
+  }
+  .dial::before{
+    content:"";
+    position:absolute;
+    width: 42px; height:42px;
+    border-radius:50%;
+    background: var(--paper);
+  }
+  .dial span{
+    position:relative;
+    font-family:"Noto Serif SC", serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--rust);
+  }
+
+  .round-label{
+    text-align:center;
+    margin-bottom: 24px;
+  }
+  .round-label .eyebrow{
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--sage);
+    text-transform: uppercase;
+  }
+  .round-label h2{
+    font-family:"Noto Serif SC", serif;
+    font-size: 25px;
+    margin: 6px 0 0;
+    font-weight: 700;
+  }
+
+  .arena{
+    flex: 1;
+    display:flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    min-height: 320px;
+  }
+
+  .song-card{
+    position: relative;
+    background: rgba(255,255,255,0.72);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .song-card:active{ transform: scale(0.97); }
+  .song-card:hover{ border-color: var(--rust-dim); background: rgba(255,255,255,0.78); }
+
+  .song-card .idx{
+    position:absolute;
+    top: 13px; left: 17px;
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 1px;
+    font-family: "Noto Serif SC", serif;
+  }
+
+  .song-card h3{
+    font-family:"Noto Serif SC", serif;
+    font-weight: 600;
+    font-size: 22px;
+    margin: 6px 0 0;
+    line-height: 1.45;
+  }
+
+  .vs{
+    text-align:center;
+    font-family:"Noto Serif SC", serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--rust);
+    letter-spacing: 4px;
+    position: relative;
+  }
+  .vs::before, .vs::after{
+    content:"";
+    position:absolute;
+    top:50%;
+    width: 34%;
+    height:1px;
+    background: var(--line);
+  }
+  .vs::before{ left:0; }
+  .vs::after{ right:0; }
+
+  .song-card.chosen{
+    border-color: var(--rust);
+    background: rgba(255,255,255,0.85);
+  }
+  .song-card.fading{
+    opacity: 0;
+    transform: scale(0.94);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+
+  .controls{
+    display:flex;
+    justify-content: center;
+    margin-top: 28px;
+  }
+  .btn-reset{
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    font-size: 12px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    font-family: "Noto Sans SC", sans-serif;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-reset:hover{ color: var(--ink); border-color: var(--rust-dim); }
+  .btn-reset:disabled{ opacity: 0.6; cursor: default; }
+  .btn-primary{
+    background: var(--rust);
+    border-color: var(--rust);
+    color: #fff;
+    font-weight: 500;
+  }
+  .btn-primary:hover{ color: #fff; border-color: var(--rust); opacity: 0.9; }
+  .controls-stack{
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .capture{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    padding: 28px 20px 30px;
+    border-radius: 10px;
+  }
+  .capture-title{
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: var(--ink);
+  }
+
+  .champion{
+    flex:1;
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap: 18px;
+    min-height: 380px;
+  }
+  .champion .eyebrow{
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--rust);
+    text-transform: uppercase;
+  }
+  .champion h2{
+    font-family:"Noto Serif SC", serif;
+    font-size: 38px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.35;
+  }
+  .laurel{
+    width: 82px; height: 82px;
+    border-radius: 50%;
+    border: 1px solid var(--rust-dim);
+    display:flex; align-items:center; justify-content:center;
+    font-size: 28px;
+    background: rgba(255,255,255,0.4);
+  }
+  .champion p.sub{
+    color: var(--ink-dim);
+    font-size: 13px;
+    max-width: 280px;
+    line-height:1.7;
+    margin: 0;
+  }
+
+  .podium{
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .podium .rank{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.6);
+  }
+  .podium .medal{
+    font-family: "Noto Serif SC", serif;
+    font-size: 22px;
+    color: var(--rust);
+    flex-shrink: 0;
+    width: 24px;
+    text-align: center;
+  }
+  .podium .song{
+    font-family: "Noto Serif SC", serif;
+    font-weight: 600;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .podium .rank-1{
+    border-color: var(--rust-dim);
+    background: rgba(255,255,255,0.85);
+  }
+  .podium .rank-1 .song{ font-size: 26px; }
+  .podium .rank-2 .song{ font-size: 20px; }
+  .podium .rank-3 .song{ font-size: 18px; }
+  .podium .rank-2 .medal,
+  .podium .rank-3 .medal{ color: var(--sage); font-size: 19px; }
+
+  .trail{
+    margin-top: 32px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .trail-title{
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .trail-list{
+    display:flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-dim);
+  }
+  .trail-list b{ color: var(--ink); font-weight:500; }
+
+  @media (max-width: 360px){
+    .song-card h3{ font-size: 19px; }
+    .round-label h2{ font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="title-block">
+      <h1>张悬 & 安溥歌曲</h1>
+      <p>歌曲世界杯 · 32 强</p>
+    </div>
+    <div class="dial" id="dial" style="--pct:0">
+      <span id="dialText">32</span>
+    </div>
+  </header>
+
+  <div id="stage"></div>
+
+</div>
+
+<script>
+const SONGS = [
+  "无状态","宝贝","Live酒馆300秒","我不和你谈论","最好的时光","My Life Will",
+  "ZOEA","喜欢","外婆桥","模样","这世界如此美好","Love, Lotus",
+  "儿歌","讨人厌的字","关于我爱你","Beautiful Woman","深夜，you were on my mind","南国的孩子",
+  "岛屿云烟","没有寄的信","城市","女仞之诗","Love, New Year","玫瑰色的你",
+  "疯狂的阳光","蓝天白云","两者","如何","危险的，是","我想你要走了","艳火","日子"
+];
+
+let round = [...SONGS];
+let nextRound = [];
+let matchIndex = 0;
+let history = [];
+let totalSongs = SONGS.length;
+
+// 前三名相关状态
+let phase = 'main';          // 'main' | 'third' | 'final'
+let semiLosers = [];         // 两位半决赛失利者
+let finalists = [];          // 两位决赛选手
+let podium = { first: null, second: null, third: null };
+
+const stage = document.getElementById('stage');
+const dial = document.getElementById('dial');
+const dialText = document.getElementById('dialText');
+
+function updateDial(label, pct){
+  dial.style.setProperty('--pct', pct);
+  dialText.textContent = label;
+}
+
+function roundName(){
+  if(phase === 'third') return "季军赛";
+  if(phase === 'final') return "决赛";
+  const count = round.length;
+  if(count === totalSongs) return totalSongs + " 强";
+  if(count === 16) return "16 强";
+  if(count === 8) return "8 强";
+  if(count === 4) return "半决赛";
+  return count + " 强";
+}
+
+function render(){
+  const a = round[matchIndex];
+  const b = round[matchIndex + 1];
+
+  const totalMatchesThisRound = round.length / 2;
+  const matchNum = matchIndex / 2 + 1;
+
+  let sub = roundName();
+  if(phase === 'main'){
+    sub += " · 第 " + matchNum + " / " + totalMatchesThisRound + " 场";
+  }
+  document.querySelector('.title-block p').textContent = sub;
+
+  const progressDone = history.length;
+  const progressTotal = totalSongs;   // 主赛 31 场 + 季军赛 1 场
+  updateDial(round.length, Math.round(progressDone / progressTotal * 100));
+
+  const heading = (phase === 'third') ? "选出季军" :
+                  (phase === 'final') ? "选出冠军" : "选出你更爱的一首";
+
+  stage.innerHTML = `
+    <div class="round-label">
+      <div class="eyebrow">二选一</div>
+      <h2>${heading}</h2>
+    </div>
+
+    <div class="arena">
+      <div class="song-card" id="cardA">
+        <div class="idx">A</div>
+        <h3>${a}</h3>
+      </div>
+      <div class="vs">VS</div>
+      <div class="song-card" id="cardB">
+        <div class="idx">B</div>
+        <h3>${b}</h3>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-reset" id="resetBtn">重新开始</button>
+    </div>
+  `;
+
+  document.getElementById('cardA').addEventListener('click', () => choose(a, b, 'cardA'));
+  document.getElementById('cardB').addEventListener('click', () => choose(b, a, 'cardB'));
+  document.getElementById('resetBtn').addEventListener('click', resetAll);
+}
+
+function choose(winner, loser, cardId){
+  const chosenEl = document.getElementById(cardId);
+  const otherId = cardId === 'cardA' ? 'cardB' : 'cardA';
+  const otherEl = document.getElementById(otherId);
+
+  chosenEl.classList.add('chosen');
+  otherEl.classList.add('fading');
+
+  history.push({winner, loser});
+
+  // 半决赛：记录失利者，晋级者进决赛
+  if(phase === 'main' && round.length === 4){
+    semiLosers.push(loser);
+    finalists.push(winner);
+  } else if(phase === 'third'){
+    podium.third = winner;
+  } else if(phase === 'final'){
+    podium.first = winner;
+    podium.second = loser;
+  } else {
+    nextRound.push(winner);
+  }
+
+  setTimeout(advance, 320);
+}
+
+function advance(){
+  matchIndex += 2;
+
+  // 本轮尚未结束
+  if(matchIndex < round.length){
+    render();
+    return;
+  }
+
+  // ---- 本轮结束，决定下一阶段 ----
+  if(phase === 'main'){
+    if(round.length === 4){
+      // 半决赛结束 → 先打季军赛
+      phase = 'third';
+      round = [...semiLosers];
+      matchIndex = 0;
+      render();
+      return;
+    }
+    // 普通晋级
+    round = nextRound;
+    nextRound = [];
+    matchIndex = 0;
+    render();
+    return;
+  }
+
+  if(phase === 'third'){
+    // 季军赛结束 → 决赛
+    phase = 'final';
+    round = [...finalists];
+    matchIndex = 0;
+    render();
+    return;
+  }
+
+  if(phase === 'final'){
+    // 决赛结束 → 结算
+    renderResults();
+    return;
+  }
+}
+
+function renderResults(){
+  document.querySelector('.title-block p').textContent = "冠军诞生";
+  dial.style.display = "none";
+
+  stage.innerHTML = `
+    <div class="champion">
+      <div class="capture" id="captureArea">
+        <div class="capture-title">张悬 &amp; 安溥歌曲世界杯</div>
+        <div class="laurel">🎆</div>
+        <div class="eyebrow">最终排名</div>
+        <ol class="podium">
+          <li class="rank rank-1"><span class="medal">①</span><span class="song">${podium.first}</span></li>
+          <li class="rank rank-2"><span class="medal">②</span><span class="song">${podium.second}</span></li>
+          <li class="rank rank-3"><span class="medal">③</span><span class="song">${podium.third}</span></li>
+        </ol>
+      </div>
+      <div class="controls controls-stack">
+        <button class="btn-reset btn-primary" id="saveBtn">保存为图片</button>
+        <button class="btn-reset" id="resetBtn2">再选一轮</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('resetBtn2').addEventListener('click', resetAll);
+  document.getElementById('saveBtn').addEventListener('click', saveImage);
+}
+
+function saveImage(){
+  const btn = document.getElementById('saveBtn');
+  const node = document.getElementById('captureArea');
+  if(typeof html2canvas === 'undefined'){
+    btn.textContent = "截图组件未加载，请联网重试";
+    setTimeout(() => { btn.textContent = "保存为图片"; }, 2200);
+    return;
+  }
+  const original = btn.textContent;
+  btn.textContent = "生成中…";
+  btn.disabled = true;
+
+  html2canvas(node, {
+    backgroundColor: getComputedStyle(document.body).backgroundColor || "#eef5ea",
+    scale: Math.min(window.devicePixelRatio || 1, 2) * 1.5
+  }).then(canvas => {
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = "张悬安溥歌曲世界杯-结算.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      btn.textContent = original;
+      btn.disabled = false;
+    }, 'image/png');
+  }).catch(() => {
+    btn.textContent = "生成失败，请重试";
+    btn.disabled = false;
+    setTimeout(() => { btn.textContent = original; }, 2200);
+  });
+}
+
+function resetAll(){
+  dial.style.display = "";
+  phase = 'main';
+  semiLosers = [];
+  finalists = [];
+  podium = { first: null, second: null, third: null };
+  round = shuffle([...SONGS]);
+  nextRound = [];
+  matchIndex = 0;
+  history = [];
+  render();
+}
+
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+round = shuffle(round);
+render();
+</script>
+
+</body>
+</html>
